@@ -34,3 +34,4 @@ use the editor.
 - Persist user-created or edited patients through authenticated server functions and owner-scoped RLS; keep the public drill usable without sign-in so offline triage remains available.
 - Use account-scoped IndexedDB caches and a revision-aware outbox for offline patient updates; remove queued writes only after Cloud acknowledges the same revision, and never automatically transfer guest data between accounts.
 - Online AI lane calls Gemini server-side via src/lib/gemini.functions.ts with the GOOGLE_API_KEY secret (user's own key, chosen over built-in gateway); Firebase AI Logic is the browser fallback.
+- Incident workflow uses dedicated routed modules beneath a shared IncidentProvider so navigation preserves patient selection, network mode, offline persistence, and in-flight AI results.

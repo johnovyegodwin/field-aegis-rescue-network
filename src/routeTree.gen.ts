@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BedsideRouteImport } from './routes/bedside'
+import { Route as IncidentBoardRouteImport } from './routes/incident-board'
+import { Route as IntakeRouteImport } from './routes/intake'
+import { Route as PediatricRouteImport } from './routes/pediatric'
+import { Route as RegionalRouteImport } from './routes/regional'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BedsideRoute = BedsideRouteImport.update({
+  id: '/bedside',
+  path: '/bedside',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IncidentBoardRoute = IncidentBoardRouteImport.update({
+  id: '/incident-board',
+  path: '/incident-board',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntakeRoute = IntakeRouteImport.update({
+  id: '/intake',
+  path: '/intake',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PediatricRoute = PediatricRouteImport.update({
+  id: '/pediatric',
+  path: '/pediatric',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegionalRoute = RegionalRouteImport.update({
+  id: '/regional',
+  path: '/regional',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bedside': typeof BedsideRoute
+  '/incident-board': typeof IncidentBoardRoute
+  '/intake': typeof IntakeRoute
+  '/pediatric': typeof PediatricRoute
+  '/regional': typeof RegionalRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bedside': typeof BedsideRoute
+  '/incident-board': typeof IncidentBoardRoute
+  '/intake': typeof IntakeRoute
+  '/pediatric': typeof PediatricRoute
+  '/regional': typeof RegionalRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bedside': typeof BedsideRoute
+  '/incident-board': typeof IncidentBoardRoute
+  '/intake': typeof IntakeRoute
+  '/pediatric': typeof PediatricRoute
+  '/regional': typeof RegionalRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/bedside'
+    | '/incident-board'
+    | '/intake'
+    | '/pediatric'
+    | '/regional'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/bedside'
+    | '/incident-board'
+    | '/intake'
+    | '/pediatric'
+    | '/regional'
+  id:
+    | '__root__'
+    | '/'
+    | '/bedside'
+    | '/incident-board'
+    | '/intake'
+    | '/pediatric'
+    | '/regional'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BedsideRoute: typeof BedsideRoute
+  IncidentBoardRoute: typeof IncidentBoardRoute
+  IntakeRoute: typeof IntakeRoute
+  PediatricRoute: typeof PediatricRoute
+  RegionalRoute: typeof RegionalRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bedside': {
+      id: '/bedside'
+      path: '/bedside'
+      fullPath: '/bedside'
+      preLoaderRoute: typeof BedsideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/incident-board': {
+      id: '/incident-board'
+      path: '/incident-board'
+      fullPath: '/incident-board'
+      preLoaderRoute: typeof IncidentBoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intake': {
+      id: '/intake'
+      path: '/intake'
+      fullPath: '/intake'
+      preLoaderRoute: typeof IntakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pediatric': {
+      id: '/pediatric'
+      path: '/pediatric'
+      fullPath: '/pediatric'
+      preLoaderRoute: typeof PediatricRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regional': {
+      id: '/regional'
+      path: '/regional'
+      fullPath: '/regional'
+      preLoaderRoute: typeof RegionalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BedsideRoute: BedsideRoute,
+  IncidentBoardRoute: IncidentBoardRoute,
+  IntakeRoute: IntakeRoute,
+  PediatricRoute: PediatricRoute,
+  RegionalRoute: RegionalRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

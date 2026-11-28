@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -12,7 +11,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CloudSessionProvider } from "@/components/aegis/CloudSession";
+import { CloudSessionProvider, useCloudSession } from "@/components/aegis/CloudSession";
+import { IncidentProvider } from "@/components/aegis/incident-context";
+import { AegisApp } from "@/components/aegis/AegisApp";
 
 function NotFoundComponent() {
   return (
@@ -121,13 +122,17 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function AegisWorkspace() {
+  const { user } = useCloudSession();
+  return <IncidentProvider key={user?.id ?? "guest"}><AegisApp /></IncidentProvider>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CloudSessionProvider><Outlet /></CloudSessionProvider>
+      <CloudSessionProvider><AegisWorkspace /></CloudSessionProvider>
     </QueryClientProvider>
   );
 }

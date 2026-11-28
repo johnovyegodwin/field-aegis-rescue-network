@@ -6,3 +6,8 @@
 # Firebase AI connection
 - [x] Add the supplied public Firebase web registration with environment overrides.
 - [ ] Verify a real cloud SITREP response; Firebase AI Logic must be enabled in the user's Firebase console.
+
+# Modular incident workspace
+- [x] Give Patient Intake, Bedside AI Triage, Live Incident Board, Pediatric Dosage Calculator, and Regional Command dedicated routes and navigation.
+- [x] Preserve shared patient selection, network mode, offline persistence, and AI results while moving between modules.
+- [x] Verify module routing and the intake-to-bedside workflow in the preview.

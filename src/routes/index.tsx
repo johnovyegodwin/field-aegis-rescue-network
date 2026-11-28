@@ -1,22 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AegisApp } from "@/components/aegis/AegisApp";
-import { useCloudSession } from "@/components/aegis/CloudSession";
+import { OverviewModule } from "@/components/aegis/modules/OverviewModule";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Aegis Triage — Mass Casualty Incident Command" },
-      { name: "description", content: "Offline-first START/SALT triage with on-device Gemini Nano and Firebase AI Logic cloud escalation." },
-      { property: "og:title", content: "Aegis Triage — Mass Casualty Incident Command" },
-      { property: "og:description", content: "Offline-first START/SALT triage with on-device Gemini Nano and Firebase AI Logic cloud escalation." },
+      { title: "Incident Overview | Aegis Triage" },
+      { name: "description", content: "Open the five connected Aegis Triage field modules and monitor the current mass-casualty incident." },
+      { property: "og:title", content: "Incident Overview | Aegis Triage" },
+      { property: "og:description", content: "Open the five connected Aegis Triage field modules and monitor the current mass-casualty incident." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: OverviewModule,
 });
-
-function Index() {
-  const { user } = useCloudSession();
-  return <AegisApp key={user?.id ?? "guest"} />;
-}
