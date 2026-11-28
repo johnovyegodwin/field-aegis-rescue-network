@@ -12,6 +12,7 @@ export function usePatientRecords(uplink: boolean) {
   const [records, setRecords] = useState<{ scope: string; patients: Patient[] }>({ scope: "", patients: scenarioPatients() });
   const [loadedScope, setLoadedScope] = useState("");
   const [pending, setPending] = useState(0);
+  const [queueVersion, setQueueVersion] = useState("");
   const [guestCount, setGuestCount] = useState(0);
   const [network, setNetwork] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -28,6 +29,7 @@ export function usePatientRecords(uplink: boolean) {
     if (activeScope.current !== target) return;
     setRecords({ scope: target, patients: mergePatients(scenarioPatients(), rows) });
     setPending(rows.filter((r) => r.pending).length);
+    setQueueVersion(rows.filter((r) => r.pending).map((r) => r.revision).join(","));
     setGuestCount((await db.getAllFromIndex("patients", "scope", "guest")).length);
     setLoadedScope(target);
   }, []);
@@ -76,8 +78,11 @@ export function usePatientRecords(uplink: boolean) {
     }
   }, [user, uplink, network, ready, loadedScope, scope, load, save, refreshCache]);
   useEffect(() => {
-    void sync();
-  }, [sync, pending]);
+    if (uplink && network) setError(null);
+  }, [uplink, network]);
+  useEffect(() => {
+    if (!syncing && !error && (pending > 0 || !lastSync)) void sync();
+  }, [sync, pending, queueVersion, syncing, error, lastSync]);
   useEffect(() => {
     if (!user || !uplink || !network) return;
     const focus = () => { void sync(); };

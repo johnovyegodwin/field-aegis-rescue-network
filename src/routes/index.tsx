@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AegisApp } from "@/components/aegis/AegisApp";
+import { useCloudSession } from "@/components/aegis/CloudSession";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,5 +17,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <AegisApp />;
+  const { user } = useCloudSession();
+  return <AegisApp key={user?.id ?? "guest"} />;
 }
