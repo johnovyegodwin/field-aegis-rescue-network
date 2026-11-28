@@ -2,3 +2,7 @@
 - [x] Connect private account-owned patient storage and sign-in (accounts only, no responder profiles).
 - [x] Preserve offline patient intake and sync queued updates on reconnect.
 - [x] Verify registration, reload, transport updates, and account isolation.
+
+# Firebase AI connection
+- [x] Add the supplied public Firebase web registration with environment overrides.
+- [ ] Verify a real cloud SITREP response; Firebase AI Logic must be enabled in the user's Firebase console.

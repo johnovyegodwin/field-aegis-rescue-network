@@ -30,6 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Triage, contraindication, dosing and regional synthesis logic lives in deterministic `src/lib/triage.ts` — must work with zero connectivity and acts as fallback when no AI model is available.
-- AI calls go through `src/lib/hybrid.ts` (Firebase AI Logic hybrid: ONLY_ON_DEVICE offline, ONLY_IN_CLOUD online), imported dynamically from handlers because Firebase is browser-only; config comes from VITE_FIREBASE_API_KEY / PROJECT_ID / APP_ID.
+- AI calls go through `src/lib/hybrid.ts` (Firebase AI Logic hybrid: ONLY_ON_DEVICE offline, ONLY_IN_CLOUD online), imported dynamically from handlers because Firebase is browser-only; `src/lib/firebase.config.ts` supplies public web registration values with VITE_FIREBASE_* overrides so browser configuration is available without exposing server secrets.
 - Persist user-created or edited patients through authenticated server functions and owner-scoped RLS; keep the public drill usable without sign-in so offline triage remains available.
 - Use account-scoped IndexedDB caches and a revision-aware outbox for offline patient updates; remove queued writes only after Cloud acknowledges the same revision, and never automatically transfer guest data between accounts.

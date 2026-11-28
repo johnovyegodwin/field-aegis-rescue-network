@@ -1,18 +1,16 @@
 // Firebase AI Logic hybrid inference. Browser-only: imported dynamically from event handlers.
 // Offline mode -> ONLY_ON_DEVICE (Gemini Nano in Chrome); Online -> ONLY_IN_CLOUD (Gemini via Firebase).
+import { firebaseConfig } from "./firebase.config";
+
 export type NetMode = "offline" | "online";
 export interface AIResult { text: string; source: "nano" | "cloud" | "rules"; ms: number; note?: string }
 
-const env = import.meta.env;
-export const firebaseConfigured = Boolean(env["VITE_FIREBASE_API_KEY"] && env["VITE_FIREBASE_PROJECT_ID"] && env["VITE_FIREBASE_APP_ID"]);
+export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 
 async function model(mode: NetMode) {
   const { initializeApp, getApps } = await import("firebase/app");
   const { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } = await import("firebase/ai");
-  const app = getApps()[0] ?? initializeApp({
-    apiKey: env["VITE_FIREBASE_API_KEY"], projectId: env["VITE_FIREBASE_PROJECT_ID"], appId: env["VITE_FIREBASE_APP_ID"],
-    authDomain: `${env["VITE_FIREBASE_PROJECT_ID"]}.firebaseapp.com`,
-  });
+  const app = getApps()[0] ?? initializeApp(firebaseConfig);
   const ai = getAI(app, { backend: new GoogleAIBackend() });
   return getGenerativeModel(ai, {
     mode: mode === "offline" ? InferenceMode.ONLY_ON_DEVICE : InferenceMode.ONLY_IN_CLOUD,
