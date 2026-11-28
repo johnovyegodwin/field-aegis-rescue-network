@@ -1,6 +1,7 @@
 // Firebase AI Logic hybrid inference. Browser-only: imported dynamically from event handlers.
 // Offline mode -> ONLY_ON_DEVICE (Gemini Nano in Chrome); Online -> ONLY_IN_CLOUD (Gemini via Firebase).
 import { firebaseConfig } from "./firebase.config";
+import { generateCloudText } from "./gemini.functions";
 
 export type NetMode = "offline" | "online";
 export interface AIResult { text: string; source: "nano" | "cloud" | "rules"; ms: number; note?: string }
@@ -28,6 +29,10 @@ async function chromeNano(prompt: string): Promise<string | null> {
 export async function runHybrid(mode: NetMode, prompt: string, fallback: string): Promise<AIResult> {
   const t0 = performance.now();
   try {
+    if (mode === "online") {
+      const r = await generateCloudText({ data: { prompt: prompt.slice(0, 8000) } });
+      if ("text" in r) return { text: r.text, source: "cloud", ms: Math.round(performance.now() - t0) };
+    }
     if (firebaseConfigured) {
       const m = await model(mode);
       const r = await m.generateContent(prompt);

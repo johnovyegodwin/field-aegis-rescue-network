@@ -14,6 +14,8 @@ vi.mock("firebase/ai", () => ({
   getGenerativeModel: mocks.getGenerativeModel,
 }));
 
+vi.mock("@/lib/gemini.functions", () => ({ generateCloudText: vi.fn(async () => ({ error: "off" })) }));
+
 import { runHybrid } from "@/lib/hybrid";
 
 describe("Firebase hybrid lanes", () => {
