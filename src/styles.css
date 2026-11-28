@@ -62,13 +62,15 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-sans: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Chakra Petch", ui-sans-serif, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-t-red: var(--t-red);
   --color-t-yellow: var(--t-yellow);
   --color-t-green: var(--t-green);
   --color-t-black: var(--t-black);
   --color-neon: var(--neon);
+  --color-surface: var(--surface);
   --color-cloud: var(--cloud);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -81,32 +83,34 @@
 }
 
 :root {
-  --radius: 0.25rem;
-  --background: oklch(0.16 0.01 150);
-  --foreground: oklch(0.95 0.01 150);
-  --card: oklch(0.2 0.012 150);
-  --card-foreground: oklch(0.95 0.01 150);
-  --popover: oklch(0.2 0.012 150);
-  --popover-foreground: oklch(0.95 0.01 150);
-  --primary: oklch(0.85 0.2 145);
-  --primary-foreground: oklch(0.15 0.02 150);
-  --secondary: oklch(0.26 0.012 150);
-  --secondary-foreground: oklch(0.95 0.01 150);
-  --muted: oklch(0.24 0.01 150);
-  --muted-foreground: oklch(0.7 0.02 150);
-  --accent: oklch(0.28 0.02 150);
-  --accent-foreground: oklch(0.95 0.01 150);
-  --destructive: oklch(0.63 0.24 27);
+  --radius: 0.75rem;
+  --background: oklch(0.145 0.018 255);
+  --foreground: oklch(0.96 0.008 250);
+  --card: oklch(0.19 0.02 255 / 0.72);
+  --card-foreground: oklch(0.96 0.008 250);
+  --popover: oklch(0.2 0.02 255);
+  --popover-foreground: oklch(0.96 0.008 250);
+  --primary: oklch(0.82 0.17 160);
+  --primary-foreground: oklch(0.16 0.03 255);
+  --secondary: oklch(0.24 0.022 255);
+  --secondary-foreground: oklch(0.96 0.008 250);
+  --muted: oklch(0.23 0.02 255);
+  --muted-foreground: oklch(0.68 0.025 255);
+  --accent: oklch(0.27 0.03 255);
+  --accent-foreground: oklch(0.96 0.008 250);
+  --destructive: oklch(0.65 0.23 22);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.34 0.02 150);
-  --input: oklch(0.34 0.02 150);
-  --ring: oklch(0.85 0.2 145);
-  --t-red: oklch(0.63 0.24 27);
-  --t-yellow: oklch(0.86 0.18 92);
-  --t-green: oklch(0.78 0.2 145);
-  --t-black: oklch(0.45 0.01 260);
-  --neon: oklch(0.86 0.2 145);
-  --cloud: oklch(0.75 0.14 230);
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.1);
+  --ring: oklch(0.82 0.17 160);
+  --surface: oklch(0.12 0.016 255 / 0.7);
+  --t-red: oklch(0.66 0.23 22);
+  --t-yellow: oklch(0.86 0.16 88);
+  --t-green: oklch(0.8 0.18 155);
+  --t-black: oklch(0.5 0.02 260);
+  --neon: oklch(0.84 0.17 160);
+  --cloud: oklch(0.76 0.14 235);
+  --gradient-brand: linear-gradient(135deg, var(--neon), var(--cloud));
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -169,3 +173,30 @@
     color: var(--color-foreground);
   }
 }
+
+body {
+  background-image:
+    radial-gradient(60rem 30rem at 10% -10%, color-mix(in oklab, var(--neon) 14%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--cloud) 14%, transparent), transparent 60%),
+    linear-gradient(color-mix(in oklab, var(--foreground) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 3%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+@utility glass {
+  background-color: var(--card);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.05) inset, 0 20px 50px -24px oklch(0 0 0 / 0.7);
+}
+@utility text-gradient {
+  background-image: var(--gradient-brand);
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-gradient-brand {
+  background-image: var(--gradient-brand);
+}
+@keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1) } 50% { opacity: .4; transform: scale(.8) } }
+@utility pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
