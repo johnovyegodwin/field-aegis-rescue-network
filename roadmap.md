@@ -11,3 +11,6 @@
 - [x] Give Patient Intake, Bedside AI Triage, Live Incident Board, Pediatric Dosage Calculator, and Regional Command dedicated routes and navigation.
 - [x] Preserve shared patient selection, network mode, offline persistence, and AI results while moving between modules.
 - [x] Verify module routing and the intake-to-bedside workflow in the preview.
+
+# AI Studio mobile rebuild prompt
+- [x] Deliver a detailed native Android and iPhone prompt using Expo/React Native, preserving the existing Aegis workflows and offline-first behavior.
