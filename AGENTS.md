@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Triage, contraindication, dosing and regional synthesis logic lives in deterministic `src/lib/triage.ts` — must work with zero connectivity and acts as fallback when no AI model is available.
+- AI calls go through `src/lib/hybrid.ts` (Firebase AI Logic hybrid: ONLY_ON_DEVICE offline, ONLY_IN_CLOUD online), imported dynamically from handlers because Firebase is browser-only; config comes from VITE_FIREBASE_API_KEY / PROJECT_ID / APP_ID.
