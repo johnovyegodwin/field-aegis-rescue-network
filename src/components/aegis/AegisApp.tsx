@@ -3,7 +3,9 @@ import {
   TRIAGE_LABEL, contraindications, estimateWeight, pediatricDoses, regionalSynthesis, startTriage, templateSitrep,
   type Injury, type Patient, type Transport, type Triage,
 } from "@/lib/triage";
-import { scenarioPatients } from "@/lib/scenario";
+import { usePatientRecords } from "@/hooks/use-patient-records";
+import { CloudControls } from "./CloudControls";
+import { Button } from "@/components/ui/button";
 import type { AIResult, NetMode } from "@/lib/hybrid";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +52,9 @@ const sel_ = "rounded-lg border border-input bg-surface px-2.5 py-1.5 text-foreg
 
 export function AegisApp() {
   const [mode, setMode] = useState<NetMode>("offline");
-  const [patients, setPatients] = useState<Patient[]>(() => scenarioPatients());
+  const storage = usePatientRecords(mode === "online");
+  const { patients } = storage;
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>("A-02");
   const [filter, setFilter] = useState<{ triage: Triage | "ALL"; transport: Transport | "ALL"; stability: "ALL" | "STABLE" | "UNSTABLE" }>({ triage: "ALL", transport: "ALL", stability: "ALL" });
   const [form, setForm] = useState({ team: "Alpha", age: 30, ambulatory: false, hr: 110, sbp: 110, dbp: 70, spo2: 96, rr: 22, gcs: 15, symptoms: "", allergies: "", meds: "" });
@@ -68,15 +72,20 @@ export function AegisApp() {
 
   async function admit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     const n = patients.filter((p) => p.team === form.team).length + 1;
     const tag = `${form.team[0]}-${String(n).padStart(2, "0")}`;
     const p: Patient = {
-      id: `${tag}-${patients.length}`, tag, team: form.team, age: form.age, weightKg: estimateWeight(form.age), ambulatory: form.ambulatory,
+      id: crypto.randomUUID(), tag, team: form.team, age: form.age, weightKg: estimateWeight(form.age), ambulatory: form.ambulatory,
       vitals: { hr: form.hr, sbp: form.sbp, dbp: form.dbp, spo2: form.spo2, rr: form.rr, gcs: form.gcs }, injuries: inj,
       allergies: form.allergies.split(",").map((s) => s.trim()).filter(Boolean), meds: form.meds.split(",").map((s) => s.trim()).filter(Boolean),
       symptoms: form.symptoms, transport: "AWAITING", createdAt: Date.now(), ...preview,
     };
-    setPatients((ps) => [p, ...ps]); setSelected(p.id); setInj([]); setForm((f) => ({ ...f, symptoms: "", allergies: "", meds: "" }));
+    setSaveError(null);
+    try { await storage.persist(p); }
+    catch { setSaveError("Patient could not be saved on this device. Please retry before clearing the intake."); setBusy(false); return; }
+    setSelected(p.id); setInj([]); setForm((f) => ({ ...f, symptoms: "", allergies: "", meds: "" }));
     await analyse(p);
   }
 
@@ -135,6 +144,8 @@ export function AegisApp() {
         </div>
       </header>
 
+      <CloudControls status={storage.status} syncing={storage.syncing} canSync={storage.canSync} guestCount={storage.guestCount} onSync={storage.sync} onImport={storage.importGuest} />
+
       <div className="mx-auto max-w-[1560px] px-5 pt-5">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {(Object.keys(synth.counts) as Triage[]).map((t) => (
@@ -156,7 +167,7 @@ export function AegisApp() {
             <div className="grid grid-cols-3 gap-2.5">
               {([["hr", "HR bpm"], ["sbp", "SBP"], ["dbp", "DBP"], ["spo2", "SpO₂ %"], ["rr", "Resp /min"], ["gcs", "GCS 3-15"]] as const).map(([k, l]) => (
                 <label key={k} className={lbl}>{l}
-                  <input type="number" className={num} value={form[k]} min={0} max={k === "gcs" ? 15 : 300} onChange={(e) => setForm({ ...form, [k]: Number(e.target.value) })} />
+                  <input type="number" className={num} value={form[k]} min={0} max={k === "gcs" ? 15 : k === "spo2" ? 100 : 300} onChange={(e) => setForm({ ...form, [k]: Number(e.target.value) })} />
                 </label>
               ))}
               <label className={lbl}>Age
@@ -191,7 +202,8 @@ export function AegisApp() {
               <label className={lbl}>Current meds<input className={cn(num, "font-sans text-sm")} value={form.meds} onChange={(e) => setForm({ ...form, meds: e.target.value })} placeholder="warfarin" /></label>
             </div>
             <div className={cn("rounded-lg p-2.5 text-center font-display text-sm font-bold uppercase tracking-[0.16em] transition-colors", TRI_CLS[preview.triage])}>Live START: {TRIAGE_LABEL[preview.triage]}</div>
-            <button disabled={busy} className="w-full rounded-xl bg-gradient-brand py-3.5 font-display text-sm font-bold uppercase tracking-[0.18em] text-primary-foreground shadow-[0_10px_30px_-10px_var(--neon)] transition-transform hover:-translate-y-0.5 disabled:opacity-60">Triage &amp; register patient</button>
+            {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+            <Button disabled={busy || !storage.ready} className="h-auto w-full rounded-xl bg-gradient-brand py-3.5 font-display text-sm font-bold uppercase tracking-[0.18em] text-primary-foreground shadow-[0_10px_30px_-10px_var(--neon)] transition-transform hover:-translate-y-0.5 disabled:opacity-60">Triage &amp; register patient</Button>
           </form>
         </Panel>
 
@@ -209,6 +221,15 @@ export function AegisApp() {
                   ))}
                 </div>
                 <ul className="mt-4 space-y-1.5 text-sm">{sel.rationale.map((r) => <li key={r} className="flex gap-2"><span className="text-neon">▸</span>{r}</li>)}</ul>
+                <label className={cn(lbl, "mt-4 block")}>Transport status
+                  <select aria-label="Patient transport status" className={cn(sel_, "mt-1 block w-full text-sm")} value={sel.transport} disabled={!storage.ready} onChange={async (e) => {
+                    setSaveError(null);
+                    try { await storage.persist({ ...sel, transport: e.target.value as Transport }); }
+                    catch { setSaveError("Transport update could not be saved. Please retry."); }
+                  }}>
+                    {(["AWAITING", "GROUND", "AIR", "TREATED_ON_SITE"] as Transport[]).map((t) => <option key={t} value={t}>{t.replaceAll("_", " ")}</option>)}
+                  </select>
+                </label>
                 <div className="mt-4 space-y-2">
                   {contraindications(sel).map((a) => <div key={a.text} className={cn("rounded-lg border px-3 py-2 text-sm font-medium", a.level === "critical" ? "border-t-red/40 bg-t-red/10" : "border-t-yellow/30 bg-t-yellow/5")}>{a.level === "critical" ? "⛔" : "⚠"} {a.text}</div>)}
                   {contraindications(sel).length === 0 && <div className="text-sm text-muted-foreground">No drug contraindications or allergies flagged.</div>}
@@ -256,7 +277,7 @@ export function AegisApp() {
           <Panel title="Regional Command (Cloud Escalation)" className={online ? "border-cloud/40 shadow-[0_0_60px_-30px_var(--cloud)]" : ""}>
             {!online ? (
               <div className="rounded-xl border border-dashed border-border bg-surface p-5 text-center text-sm text-muted-foreground">
-                🔒 Uplink unavailable. {patients.length} casualties are queued locally and will sync when connectivity returns.
+                🔒 Regional command uplink unavailable. {storage.pending} patient updates saved on this device{storage.canSync ? "." : " · Sign in and restore connectivity to sync."}
                 <button onClick={() => setMode("online")} className="mt-4 block w-full rounded-lg border border-cloud/50 bg-cloud/10 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-cloud transition-colors hover:bg-cloud/20">Restore uplink</button>
               </div>
             ) : (
