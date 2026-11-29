@@ -2,6 +2,7 @@ import { Link, Outlet } from "@tanstack/react-router";
 import { LayoutDashboard } from "lucide-react";
 import { useIncident } from "./incident-context";
 import { CloudControls } from "./CloudControls";
+import { NativeAndroidButton } from "./NativeAndroidButton";
 import { MODULES, TRI_DOT } from "./shared";
 import { TRIAGE_LABEL, type Triage } from "@/lib/triage";
 import { cn } from "@/lib/utils";
@@ -95,9 +96,10 @@ export function AegisApp() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-[1560px] p-4 sm:p-5 lg:p-6">
+      <main className="mx-auto max-w-[1560px] p-4 pb-28 sm:p-5 sm:pb-28 lg:p-6 lg:pb-28">
         <Outlet />
       </main>
+      <NativeAndroidButton />
     </div>
   );
 }

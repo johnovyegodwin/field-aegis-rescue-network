@@ -114,6 +114,8 @@
   --google-border: oklch(0.65 0.005 150);
   --google-text: oklch(0.92 0.003 145);
   --gradient-brand: linear-gradient(135deg, var(--neon), var(--cloud));
+  --shadow-native-android: 0 18px 50px -18px color-mix(in oklab, var(--neon) 72%, transparent), 0 8px 28px -12px oklch(0 0 0 / 0.8);
+  --shadow-native-android-hover: 0 24px 64px -18px color-mix(in oklab, var(--neon) 82%, transparent), 0 12px 34px -12px oklch(0 0 0 / 0.85);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -208,3 +210,171 @@ body {
 }
 @keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1) } 50% { opacity: .4; transform: scale(.8) } }
 @utility pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+/* Native Android launch action */
+.native-android-launch {
+  position: fixed;
+  z-index: 60;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  isolation: isolate;
+  display: flex;
+  max-width: calc(100vw - 2rem);
+  align-items: center;
+  gap: 0.7rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--foreground) 28%, transparent);
+  border-radius: 1.15rem;
+  padding: 0.7rem 0.75rem;
+  background: linear-gradient(115deg, var(--neon), color-mix(in oklab, var(--neon) 48%, var(--cloud)) 58%, var(--cloud));
+  box-shadow: var(--shadow-native-android);
+  color: var(--background);
+  text-decoration: none;
+  transform: translate3d(0, 0, 0);
+  transform-origin: bottom right;
+  animation: native-android-enter 850ms 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 450ms ease, border-color 300ms ease;
+}
+.native-android-launch::before {
+  position: absolute;
+  z-index: -1;
+  top: -70%;
+  bottom: -70%;
+  left: -35%;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 52%, transparent), transparent);
+  content: "";
+  transform: translateX(-220%) rotate(18deg);
+  transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.native-android-launch::after {
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  border-radius: 0.9rem;
+  content: "";
+  pointer-events: none;
+}
+.native-android-launch:hover {
+  border-color: color-mix(in oklab, var(--foreground) 48%, transparent);
+  box-shadow: var(--shadow-native-android-hover);
+  transform: translate3d(0, -6px, 0) scale(1.025);
+}
+.native-android-launch:hover::before {
+  transform: translateX(650%) rotate(18deg);
+}
+.native-android-launch:active {
+  transform: translate3d(0, -1px, 0) scale(0.96);
+  transition-duration: 120ms;
+}
+.native-android-launch:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+.native-android-launch__halo {
+  position: absolute;
+  z-index: -2;
+  top: -5rem;
+  right: -3rem;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--foreground) 36%, transparent), transparent 68%);
+  animation: native-android-halo 7s linear infinite;
+  pointer-events: none;
+}
+.native-android-launch__icon {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--background) 16%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--background) 90%, transparent);
+  box-shadow: 0 7px 18px -8px oklch(0 0 0 / 0.8);
+  color: var(--neon);
+  transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms ease;
+}
+.native-android-launch:hover .native-android-launch__icon {
+  background: var(--background);
+  transform: rotate(-8deg) scale(1.08);
+}
+.native-android-launch__status {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--neon);
+  border-radius: 999px;
+  background: var(--background);
+  animation: native-android-status 2.4s ease-in-out infinite;
+}
+.native-android-launch__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+  line-height: 1.1;
+}
+.native-android-launch__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.native-android-launch__label {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.native-android-launch__arrow {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 12%, transparent);
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms ease;
+}
+.native-android-launch:hover .native-android-launch__arrow {
+  background: color-mix(in oklab, var(--background) 20%, transparent);
+  transform: translate(2px, -2px) rotate(45deg);
+}
+@keyframes native-android-enter {
+  from { opacity: 0; transform: translate3d(0, 140%, 0) scale(0.72) rotate(4deg); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0); }
+}
+@keyframes native-android-halo {
+  to { transform: rotate(360deg) scale(1.08); }
+}
+@keyframes native-android-status {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--background) 35%, transparent); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+@media (max-width: 420px) {
+  .native-android-launch { gap: 0.55rem; padding: 0.6rem; }
+  .native-android-launch__icon { width: 2.5rem; height: 2.5rem; }
+  .native-android-launch__eyebrow { font-size: 0.5rem; }
+  .native-android-launch__label { font-size: 0.8rem; }
+  .native-android-launch__arrow { width: 1.65rem; height: 1.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-android-launch,
+  .native-android-launch::before,
+  .native-android-launch__halo,
+  .native-android-launch__status,
+  .native-android-launch__icon,
+  .native-android-launch__arrow {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+}
