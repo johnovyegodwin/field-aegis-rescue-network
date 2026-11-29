@@ -6,7 +6,7 @@
 
 # Firebase AI connection
 - [x] Add the supplied public Firebase web registration with environment overrides.
-- [ ] Verify a real cloud SITREP response; Firebase AI Logic must be enabled in the user's Firebase console.
+- [x] Verify a real cloud SITREP response from the 12-casualty drill through the configured cloud Gemini lane.
 
 # Modular incident workspace
 - [x] Give Patient Intake, Bedside AI Triage, Live Incident Board, Pediatric Dosage Calculator, and Regional Command dedicated routes and navigation.
@@ -19,5 +19,5 @@
 # Native Android source publication
 - [x] Inspect the uploaded Android archive and check for private credential files.
 - [x] Rewrite the standalone Android README to match the implemented offline and cloud behavior.
-- [ ] Upload the Android source to the existing public `johnovyegodwin/Triage-Mobile` repository.
-- [ ] Verify the uploaded README and source tree on GitHub.
+- [x] Upload the Android source to the existing public `johnovyegodwin/Triage-Mobile` repository.
+- [x] Verify all 77 uploaded files and the revised README against the checked local package.
