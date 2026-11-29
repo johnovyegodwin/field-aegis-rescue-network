@@ -1,0 +1,63 @@
+name: Add Android source for language detection
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/add-android-source-for-languages.yml
+
+permissions:
+  contents: write
+
+jobs:
+  add-android-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract native Android source into mobile/
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import shutil
+
+          repository = Path.cwd()
+          archive = repository / 'Triage-Mobile.zip'
+          staging = Path('/tmp/mobile-source-extract')
+          if staging.exists():
+              shutil.rmtree(staging)
+          staging.mkdir(parents=True)
+
+          with ZipFile(archive) as bundle:
+              for info in bundle.infolist():
+                  path = PurePosixPath(info.filename)
+                  is_symlink = ((info.external_attr >> 16) & 0o170000) == 0o120000
+                  if path.is_absolute() or '..' in path.parts or is_symlink:
+                      raise RuntimeError(f'Unsafe archive entry: {info.filename}')
+              bundle.extractall(staging)
+
+          source = staging / 'Triage-Mobile-main'
+          if not source.is_dir():
+              raise RuntimeError('Expected Android source directory is missing')
+
+          target = repository / 'mobile'
+          if target.exists():
+              shutil.rmtree(target)
+          shutil.copytree(source, target)
+          PY
+          rm -f .github/workflows/add-android-source-for-languages.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Android source is already present; no commit needed."
+            exit 0
+          fi
+          git commit -m "Add native Android source under mobile/ for language detection"
+          git push origin main
