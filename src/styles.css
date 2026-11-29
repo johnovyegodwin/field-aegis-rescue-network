@@ -316,9 +316,11 @@ body {
 .native-android-launch__copy {
   display: flex;
   min-width: 0;
+  max-width: 15rem;
   flex-direction: column;
   gap: 0.1rem;
   line-height: 1.1;
+  transition: max-width 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .native-android-launch__eyebrow {
   font-family: var(--font-mono);
@@ -338,16 +340,33 @@ body {
 .native-android-launch__arrow {
   display: grid;
   width: 1.9rem;
+  max-width: 2.1rem;
   height: 1.9rem;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 999px;
   background: color-mix(in oklab, var(--background) 12%, transparent);
-  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms ease;
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms ease, max-width 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
 }
 .native-android-launch:hover .native-android-launch__arrow {
   background: color-mix(in oklab, var(--background) 20%, transparent);
   transform: translate(2px, -2px) rotate(45deg);
+}
+/* Crowded screens: collapse to the phone icon, expand on hover, focus or tap */
+.native-android-launch[data-collapsed="true"] {
+  gap: 0;
+  padding: 0.7rem;
+  bottom: max(3rem, calc(env(safe-area-inset-bottom) + 3rem));
+}
+.native-android-launch[data-collapsed="true"] .native-android-launch__copy,
+.native-android-launch[data-collapsed="true"] .native-android-launch__arrow {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(10px) scale(0.8);
+}
+.native-android-launch[data-collapsed="true"]:hover .native-android-launch__arrow {
+  transform: none;
 }
 @keyframes native-android-enter {
   from { opacity: 0; transform: translate3d(0, 140%, 0) scale(0.72) rotate(4deg); }
@@ -366,6 +385,7 @@ body {
   .native-android-launch__eyebrow { font-size: 0.5rem; }
   .native-android-launch__label { font-size: 0.8rem; }
   .native-android-launch__arrow { width: 1.65rem; height: 1.65rem; }
+  .native-android-launch[data-collapsed="true"] { padding: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .native-android-launch,

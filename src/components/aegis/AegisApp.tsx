@@ -1,4 +1,4 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { LayoutDashboard } from "lucide-react";
 import { useIncident } from "./incident-context";
 import { CloudControls } from "./CloudControls";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 export function AegisApp() {
   const { mode, setMode, storage, patients, synth } = useIncident();
+  const location = useLocation();
   const online = mode === "online";
 
   return (
@@ -99,7 +100,7 @@ export function AegisApp() {
       <main className="mx-auto max-w-[1560px] p-4 pb-28 sm:p-5 sm:pb-28 lg:p-6 lg:pb-28">
         <Outlet />
       </main>
-      <NativeAndroidButton />
+      <NativeAndroidButton compact={location.pathname === "/bedside"} />
     </div>
   );
 }
