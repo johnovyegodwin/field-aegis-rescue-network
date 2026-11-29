@@ -17,7 +17,5 @@
 - [x] Deliver a detailed native Android and iPhone prompt using Expo/React Native, preserving the existing Aegis workflows and offline-first behavior.
 
 # Native Android source publication
-- [x] Inspect the uploaded Android archive and check for private credential files.
-- [x] Rewrite the standalone Android README to match the implemented offline and cloud behavior.
-- [x] Upload the Android source to the existing public `johnovyegodwin/Triage-Mobile` repository.
-- [x] Verify all 77 uploaded files and the revised README against the checked local package.
+- [x] Inspect the Android archive, check for private credential files, and revise its standalone README.
+- [x] Add `Triage-Mobile.zip` itself to `field-aegis-rescue-network` and verify its checksum.
