@@ -15,7 +15,6 @@ import { Route as IncidentBoardRouteImport } from './routes/incident-board'
 import { Route as IntakeRouteImport } from './routes/intake'
 import { Route as PediatricRouteImport } from './routes/pediatric'
 import { Route as RegionalRouteImport } from './routes/regional'
-import { Route as ApiPublicNetProbeRouteImport } from './routes/api/public/net-probe'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,11 +46,6 @@ const RegionalRoute = RegionalRouteImport.update({
   path: '/regional',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicNetProbeRoute = ApiPublicNetProbeRouteImport.update({
-  id: '/api/public/net-probe',
-  path: '/api/public/net-probe',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/intake': typeof IntakeRoute
   '/pediatric': typeof PediatricRoute
   '/regional': typeof RegionalRoute
-  '/api/public/net-probe': typeof ApiPublicNetProbeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +62,6 @@ export interface FileRoutesByTo {
   '/intake': typeof IntakeRoute
   '/pediatric': typeof PediatricRoute
   '/regional': typeof RegionalRoute
-  '/api/public/net-probe': typeof ApiPublicNetProbeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +71,6 @@ export interface FileRoutesById {
   '/intake': typeof IntakeRoute
   '/pediatric': typeof PediatricRoute
   '/regional': typeof RegionalRoute
-  '/api/public/net-probe': typeof ApiPublicNetProbeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +81,6 @@ export interface FileRouteTypes {
     | '/intake'
     | '/pediatric'
     | '/regional'
-    | '/api/public/net-probe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +89,6 @@ export interface FileRouteTypes {
     | '/intake'
     | '/pediatric'
     | '/regional'
-    | '/api/public/net-probe'
   id:
     | '__root__'
     | '/'
@@ -108,7 +97,6 @@ export interface FileRouteTypes {
     | '/intake'
     | '/pediatric'
     | '/regional'
-    | '/api/public/net-probe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +106,6 @@ export interface RootRouteChildren {
   IntakeRoute: typeof IntakeRoute
   PediatricRoute: typeof PediatricRoute
   RegionalRoute: typeof RegionalRoute
-  ApiPublicNetProbeRoute: typeof ApiPublicNetProbeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,13 +152,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegionalRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/net-probe': {
-      id: '/api/public/net-probe'
-      path: '/api/public/net-probe'
-      fullPath: '/api/public/net-probe'
-      preLoaderRoute: typeof ApiPublicNetProbeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -182,7 +162,6 @@ const rootRouteChildren: RootRouteChildren = {
   IntakeRoute: IntakeRoute,
   PediatricRoute: PediatricRoute,
   RegionalRoute: RegionalRoute,
-  ApiPublicNetProbeRoute: ApiPublicNetProbeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
