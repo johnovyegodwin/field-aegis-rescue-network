@@ -1,6 +1,6 @@
 import { ArrowUpRight, Smartphone } from "lucide-react";
 
-import androidApkAsset from "@/assets/triage-mobile.apk.asset.json";
+import androidApkAsset from "@/assets/triage-mobile-app.apk.asset.json";
 
 const ANDROID_APP_URL = androidApkAsset.url;
 
@@ -8,7 +8,7 @@ export function NativeAndroidButton() {
   return (
     <a
       href={ANDROID_APP_URL}
-      download="Triage-Mobile.apk"
+      download="Triage-Mobile-App.apk"
       type="application/vnd.android.package-archive"
       aria-label="Download the native Android app APK"
       className="native-android-launch group"
