@@ -90,6 +90,22 @@ export const stable = (p: Patient) =>
 
 export function Telemetry({ mode, result }: { mode: NetMode; result?: AIResult | null }) {
   const cloud = mode === "online";
+  const engine = result
+    ? result.source === "rules"
+      ? "local protocol engine"
+      : result.source === "nano"
+        ? "Gemini Nano"
+        : "Cloud Gemini"
+    : null;
+  const banner = cloud
+    ? result?.source === "rules"
+      ? "☁️ Cloud uplink unavailable — deterministic protocol engine used | Local record retained"
+      : "☁️ Handed off to Cloud Gemini via Firebase AI Logic | Regional Synthesis Active"
+    : result?.source === "nano"
+      ? "⚡ Executed On-Device (Gemini Nano) | 0ms Network Latency | 100% Air-Gapped | $0 Cost"
+      : result
+        ? "⚡ Executed locally (deterministic protocol engine) | 0ms Network Latency | 100% Air-Gapped | $0 Cost"
+        : "⚡ Air-gapped lane ready | 0ms Network Latency | 100% Air-Gapped | $0 Cost";
   return (
     <div
       data-testid="telemetry"
@@ -98,12 +114,10 @@ export function Telemetry({ mode, result }: { mode: NetMode; result?: AIResult |
         cloud ? "border-cloud/30 bg-cloud/5 text-cloud" : "border-neon/30 bg-neon/5 text-neon",
       )}
     >
-      {cloud
-        ? "☁️ Handed off to Cloud Gemini via Firebase AI Logic | Regional Synthesis Active"
-        : "⚡ Executed On-Device (Gemini Nano) | 0ms Network Latency | 100% Air-Gapped | $0 Cost"}
+      {banner}
       {result && (
         <div className="mt-1 text-muted-foreground">
-          engine: {result.source === "rules" ? "local protocol engine" : result.source === "nano" ? "Gemini Nano" : "Cloud Gemini"} · {result.ms}ms
+          engine: {engine} · {result.ms}ms
           {result.note ? ` · ${result.note}` : ""}
         </div>
       )}

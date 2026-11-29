@@ -1,5 +1,6 @@
 // Firebase AI Logic hybrid inference. Browser-only: imported dynamically from event handlers.
-// Offline mode -> ONLY_ON_DEVICE (Gemini Nano in Chrome); Online -> ONLY_IN_CLOUD (Gemini via Firebase).
+// Offline mode -> on-device only (Chrome Gemini Nano), never a network request.
+// Online mode -> cloud only (server-side Gemini, with Firebase AI Logic as the browser fallback).
 import { firebaseConfig } from "./firebase.config";
 import { generateCloudText } from "./gemini.functions";
 
@@ -28,22 +29,40 @@ async function chromeNano(prompt: string): Promise<string | null> {
 /** Runs an AI prompt in the requested lane; falls back to the deterministic rules text. */
 export async function runHybrid(mode: NetMode, prompt: string, fallback: string): Promise<AIResult> {
   const t0 = performance.now();
-  try {
-    if (mode === "online") {
-      const r = await generateCloudText({ data: { prompt: prompt.slice(0, 8000) } });
-      if ("text" in r) return { text: r.text, source: "cloud", ms: Math.round(performance.now() - t0) };
-    }
-    if (firebaseConfigured) {
-      const m = await model(mode);
-      const r = await m.generateContent(prompt);
-      return { text: r.response.text(), source: mode === "offline" ? "nano" : "cloud", ms: Math.round(performance.now() - t0) };
-    }
-    if (mode === "offline") {
+  const rules = (note: string): AIResult => ({
+    text: fallback,
+    source: "rules",
+    ms: Math.round(performance.now() - t0),
+    note,
+  });
+
+  if (mode === "offline") {
+    // Air-gapped lane: never open a network request, so bedside triage works with zero connectivity.
+    try {
       const t = await chromeNano(prompt);
       if (t) return { text: t, source: "nano", ms: Math.round(performance.now() - t0) };
+    } catch (e) {
+      return rules(e instanceof Error ? e.message : "On-device model unavailable");
+    }
+    return rules("On-device model unavailable on this device — protocol engine used");
+  }
+
+  try {
+    const r = await generateCloudText({ data: { prompt: prompt.slice(0, 8000) } });
+    if ("text" in r) return { text: r.text, source: "cloud", ms: Math.round(performance.now() - t0) };
+  } catch (e) {
+    return rules(e instanceof Error ? e.message : "Cloud AI unavailable");
+  }
+
+  try {
+    if (firebaseConfigured) {
+      const m = await model("online");
+      const r = await m.generateContent(prompt);
+      return { text: r.response.text(), source: "cloud", ms: Math.round(performance.now() - t0) };
     }
   } catch (e) {
-    return { text: fallback, source: "rules", ms: Math.round(performance.now() - t0), note: e instanceof Error ? e.message : "AI unavailable" };
+    return rules(e instanceof Error ? e.message : "Cloud AI unavailable");
   }
-  return { text: fallback, source: "rules", ms: Math.round(performance.now() - t0), note: firebaseConfigured ? "Model unavailable on this device" : "Firebase not configured — protocol engine used" };
+
+  return rules("Cloud AI unavailable — protocol engine used");
 }
