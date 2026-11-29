@@ -22,4 +22,5 @@
 - [x] Add the Android source under `mobile/` in `field-aegis-rescue-network` so GitHub lists Kotlin alongside the web languages.
 
 # Native Android launch action
-- [x] Add and verify a fixed, animated link to `https://johnovyegodwin.com/` across every module.
+- [x] Add and verify a fixed, animated Android action across every module.
+- [x] Replace the website link with the uploaded `Triage-Mobile.apk`, hosted at a stable URL with no expiry so it covers the requested 10-year availability.
