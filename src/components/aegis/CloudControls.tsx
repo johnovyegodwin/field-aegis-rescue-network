@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Cloud, LogOut, RefreshCw, Upload, ShieldCheck } from "lucide-react";
-import { lovable } from "@/integrations/lovable/index";
+import { lovable as triage } from "@/integrations/triage/index";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -18,7 +18,7 @@ export function CloudControls({ status, syncing, canSync, guestCount, onSync, on
   async function signIn(provider: "google") {
     setBusy(true); setError(null);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
+      const result = await triage.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
       if (result.error) setError("Sign-in could not be completed. Please try again.");
     } catch { setError("Sign-in is unavailable. Your field records remain on this device."); }
     finally { setBusy(false); }

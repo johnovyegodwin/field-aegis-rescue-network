@@ -10,7 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportTriageError } from "../lib/triage-error-reporting";
 import { CloudSessionProvider, useCloudSession } from "@/components/aegis/CloudSession";
 import { IncidentProvider } from "@/components/aegis/incident-context";
 import { AegisApp } from "@/components/aegis/AegisApp";
@@ -41,7 +41,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportTriageError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -85,12 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Aegis Triage — Hybrid AI Field Triage" },
       { name: "description", content: "Offline-first mass casualty triage with on-device Gemini Nano and Firebase AI Logic cloud escalation." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Triage" },
       { property: "og:title", content: "Aegis Triage — Hybrid AI Field Triage" },
       { property: "og:description", content: "Offline-first mass casualty triage with on-device Gemini Nano and Firebase AI Logic cloud escalation." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {

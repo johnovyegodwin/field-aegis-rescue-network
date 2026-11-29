@@ -112,7 +112,7 @@ export function usePatientRecords(uplink: boolean) {
   const status = !ready || loadedScope !== scope ? "Loading saved records…" : syncing ? "Syncing patient records…" : error ? error
     : !user ? `${pending} field records saved on this device · Sign in to sync`
     : !uplink || !network ? `${pending} updates queued · Saved on this device`
-    : pending ? `${pending} updates waiting to sync` : lastSync ? "Patient records saved to Lovable Cloud" : "Cloud ready";
+    : pending ? `${pending} updates waiting to sync` : lastSync ? "Patient records saved to Triage Cloud" : "Cloud ready";
   return { patients: records.scope === scope ? records.patients : scenarioPatients(), persist, sync, importGuest,
     pending, guestCount, status, error, syncing, canSync: Boolean(user && uplink && network), ready: ready && loadedScope === scope };
 }
