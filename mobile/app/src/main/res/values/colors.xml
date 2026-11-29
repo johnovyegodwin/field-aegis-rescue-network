@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aegis_navy_bg">#0B1020</color>
+    <color name="aegis_surface">#151D30</color>
+    <color name="aegis_mint">#5FFBC0</color>
+    <color name="aegis_cloud">#69C7F2</color>
+</resources>

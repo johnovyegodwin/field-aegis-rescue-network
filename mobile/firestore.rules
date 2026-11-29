@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVitals(v) {
+      return v is map &&
+        v.keys().hasAll(['hr', 'sbp', 'dbp', 'spo2', 'rr', 'gcs']) &&
+        v.keys().hasOnly(['hr', 'sbp', 'dbp', 'spo2', 'rr', 'gcs']) &&
+        v.hr is int && v.hr >= 0 && v.hr <= 300 &&
+        v.sbp is int && v.sbp >= 0 && v.sbp <= 300 &&
+        v.dbp is int && v.dbp >= 0 && v.dbp <= 200 &&
+        v.spo2 is int && v.spo2 >= 0 && v.spo2 <= 100 &&
+        v.rr is int && v.rr >= 0 && v.rr <= 120 &&
+        v.gcs is int && v.gcs >= 3 && v.gcs <= 15;
+    }
+
+    function isValidStringList(items, maxLen) {
+      return items is list &&
+        items.size() <= maxLen &&
+        (items.size() == 0 || items[0] is string);
+    }
+
+    function isValidPatientRecord(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 64 &&
+        data.patientId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.tag is string && data.tag.size() >= 1 && data.tag.size() <= 16 &&
+        data.team is string && data.team in ['Alpha', 'Bravo', 'Charlie', 'Delta'] &&
+        data.age is int && data.age >= 0 && data.age <= 130 &&
+        (data.weightKg is int || data.weightKg is float) && data.weightKg >= 1 && data.weightKg <= 300 &&
+        data.ambulatory is bool &&
+        isValidVitals(data.vitals) &&
+        isValidStringList(data.injuries, 6) &&
+        isValidStringList(data.allergies, 20) &&
+        isValidStringList(data.meds, 20) &&
+        data.symptoms is string && data.symptoms.size() <= 1000 &&
+        data.triage is string && data.triage in ['IMMEDIATE', 'DELAYED', 'MINIMAL', 'EXPECTANT'] &&
+        data.transport is string && data.transport in ['AWAITING', 'GROUND', 'AIR', 'TREATED_ON_SITE'] &&
+        isValidStringList(data.rationale, 15) &&
+        data.patientCreatedAt is int && data.patientCreatedAt >= 0 &&
+        data.revision is string && data.revision.size() >= 1 && data.revision.size() <= 64 &&
+        data.revision.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    match /patient_records/{recordId} {
+      allow get: if isSignedIn() &&
+        isValidId(recordId) &&
+        existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn() &&
+        existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+        isValidId(recordId) &&
+        incoming().keys().hasAll([
+          'ownerId', 'patientId', 'tag', 'team', 'age', 'weightKg', 'ambulatory',
+          'vitals', 'injuries', 'allergies', 'meds', 'symptoms', 'triage',
+          'transport', 'rationale', 'patientCreatedAt', 'revision',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'patientId', 'tag', 'team', 'age', 'weightKg', 'ambulatory',
+          'vitals', 'injuries', 'allergies', 'meds', 'symptoms', 'triage',
+          'transport', 'rationale', 'patientCreatedAt', 'revision',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time &&
+        isValidPatientRecord(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(recordId) &&
+        isValidPatientRecord(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().patientId == existing().patientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time &&
+        (
+          // Action 1: Transport disposition update
+          incoming().diff(existing()).affectedKeys().hasOnly(['transport', 'revision', 'updatedAt']) ||
+          // Action 2: Full clinical record sync update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'tag', 'team', 'age', 'weightKg', 'ambulatory', 'vitals',
+            'injuries', 'allergies', 'meds', 'symptoms', 'triage',
+            'transport', 'rationale', 'patientCreatedAt', 'revision', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() &&
+        isValidId(recordId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

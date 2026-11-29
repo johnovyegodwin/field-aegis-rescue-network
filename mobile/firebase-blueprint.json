@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Account-owned emergency casualty record synchronized from local offline-first SQLite storage.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the responder owning this private patient record."
+        },
+        "patientId": {
+          "type": "string",
+          "description": "Stable client-generated UUID or drill patient identifier."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Field triage tag such as A-01 or A-05."
+        },
+        "team": {
+          "type": "string",
+          "enum": ["Alpha", "Bravo", "Charlie", "Delta"],
+          "description": "Assigned field response team."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Patient age in years."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Estimated or recorded patient weight in kilograms."
+        },
+        "ambulatory": {
+          "type": "boolean",
+          "description": "Whether the patient is walking wounded."
+        },
+        "vitals": {
+          "type": "object",
+          "description": "Map of physiological vitals (hr, sbp, dbp, spo2, rr, gcs)."
+        },
+        "injuries": {
+          "type": "array",
+          "description": "List of active injury codes."
+        },
+        "allergies": {
+          "type": "array",
+          "description": "List of reported allergies."
+        },
+        "meds": {
+          "type": "array",
+          "description": "List of current medications."
+        },
+        "symptoms": {
+          "type": "string",
+          "description": "Field assessment notes and presenting symptoms."
+        },
+        "triage": {
+          "type": "string",
+          "enum": ["IMMEDIATE", "DELAYED", "MINIMAL", "EXPECTANT"],
+          "description": "Deterministic START/JumpSTART-style triage category."
+        },
+        "transport": {
+          "type": "string",
+          "enum": ["AWAITING", "GROUND", "AIR", "TREATED_ON_SITE"],
+          "description": "Current evacuation/transport status."
+        },
+        "rationale": {
+          "type": "array",
+          "description": "Deterministic clinical rationale lines explaining triage category."
+        },
+        "patientCreatedAt": {
+          "type": "integer",
+          "description": "Original local creation timestamp in epoch milliseconds."
+        },
+        "revision": {
+          "type": "string",
+          "description": "Unique revision token for revision-aware offline outbox acknowledgment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "ownerId",
+        "patientId",
+        "tag",
+        "team",
+        "age",
+        "weightKg",
+        "ambulatory",
+        "vitals",
+        "injuries",
+        "allergies",
+        "meds",
+        "symptoms",
+        "triage",
+        "transport",
+        "rationale",
+        "patientCreatedAt",
+        "revision",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/patient_records/{recordId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Owner-scoped private casualty records synchronized from each responder's offline-first Room database."
+    }
+  }
+}

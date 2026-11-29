@@ -1,0 +1,719 @@
+# Aegis Triage — Native Android and iPhone AI Studio Master Prompt
+
+Copy everything below the divider into Google AI Studio.
+
+---
+
+You are a senior React Native/Expo engineer, native Android Kotlin engineer, native Apple Swift engineer, mobile product designer, Firebase architect, offline-first systems engineer, accessibility specialist, and emergency-software QA engineer. Build a complete, polished, production-oriented native mobile application called **Aegis Triage** for **both Android and iPhone**.
+
+Do not return only a landing page, website, mockup, wireframe, component gallery, or architecture explanation. Generate the complete Expo/React Native project, native configuration and bridges where required, deterministic clinical engines, offline persistence, account-owned cloud synchronization, separate workflow screens, hybrid AI integration, bundled drill data, automated tests, and setup documentation.
+
+## 1. Product mission
+
+Aegis Triage is an emergency field-care and mass-casualty incident-command application for earthquakes, hurricanes, wildfire evacuations, remote paramedic dispatch, and other emergencies where cellular towers and internet access may fail.
+
+It has two equally important operating states:
+
+1. **Offline Field Mode:** casualty registration, START/JumpSTART-style triage, medication/allergy alerts, pediatric dose calculations, casualty tracking, transport updates, local protocol SITREP generation, and persistent on-device storage must work without internet. Core patient care must never depend on AI or cloud availability.
+2. **Online Uplink Mode:** authorized account records synchronize to Firebase, and supported AI features escalate to Cloud Gemini/Firebase AI Logic for bedside assistance and regional incident-command reporting.
+
+This is a drill and decision-support application for trained responders. Show a concise clinical-verification notice wherever triage or medication guidance appears. Never claim that AI replaces local medical protocol, professional judgment, emergency dispatch, or certified clinical training.
+
+## 2. Required native deliverable
+
+Create an **Expo React Native project using TypeScript and Expo Router**, with native Android and iOS project support. Do not substitute a responsive website, React DOM, a PWA, an iframe, or a WebView wrapper around a website.
+
+Use:
+
+- Expo SDK with a development-build workflow; native AI modules are not required to run inside Expo Go.
+- React Native and TypeScript in strict mode.
+- Expo Router with a shared root layout and real native screens.
+- React Native core components, Safe Area handling, KeyboardAvoidingView, ScrollView/FlatList, Pressable, and accessible native controls.
+- `expo-linear-gradient`, `react-native-svg`, `expo-font`, and suitable icon packages for the tactical visual system.
+- Firebase Authentication with **Google sign-in only**, using native Google authentication and Firebase credentials.
+- Cloud Firestore for private account-owned patient records.
+- `expo-sqlite` for account-scoped patient caching and the revision-aware offline outbox.
+- NetInfo for real device connectivity state.
+- Expo Crypto or another native-safe UUID implementation.
+- Native speech recognition through a supported Expo module where available, with a graceful unsupported state.
+- Official Firebase AI Logic Android and Apple SDKs behind custom Expo native modules/config plugins for hybrid inference. If the chosen React Native Firebase package exposes equivalent supported APIs, those may be used instead.
+- A secure Firebase Cloud Function or Cloud Run endpoint for server-side Gemini calls using a private `GOOGLE_API_KEY` secret.
+- Jest/Vitest for pure clinical and synchronization tests, plus React Native Testing Library for key screen behavior.
+
+The application must run through an Expo development build or release build after native prebuild. Document when `npx expo prebuild`, Android Studio, Xcode, EAS Build, Firebase configuration files, and native SDK setup are required. Do not pretend that custom Kotlin/Swift AI bridges work in Expo Go.
+
+## 3. Non-negotiable behavior
+
+- Patient Intake, Bedside AI Triage, Live Incident Board, Pediatric Dosage Calculator, and Regional Command are **separate native screens with distinct functions**.
+- All screens share one incident provider containing the patient registry, selected patient, network simulator state, local storage state, pending writes, synchronization state, and latest/in-flight AI results.
+- Navigation must not reset shared state.
+- Triage, contraindications, doses, hospital allocation, transport queue, and local SITREP generation are deterministic pure TypeScript and require zero connectivity.
+- AI never blocks registration, triage, dosing, or local record storage.
+- Never show fake cloud or on-device AI success. Identify the actual engine: Android Gemini Nano, Apple Foundation Models, Cloud Gemini, or local protocol engine.
+- No anonymous account creation. The sign-in sheet contains **Continue with Google** and Close only.
+- The unsigned drill remains usable, but guest records remain local and do not synchronize.
+- Never automatically move guest data into an account. Provide an explicit **Save N local records to my account** action after sign-in.
+- Patient records are private to their owner and enforced by Firestore rules.
+- Save locally first. Remove an outbox entry only after Firebase acknowledges the exact revision.
+- No placeholder buttons, dead controls, fake progress indicators, or hardcoded text presented as live AI.
+- Include loading, empty, offline, permission-denied, unsupported-device, and recoverable error states.
+
+## 4. Native project structure
+
+Use an Expo Router structure equivalent to:
+
+```text
+app/
+  _layout.tsx
+  index.tsx
+  intake.tsx
+  bedside.tsx
+  incident-board.tsx
+  pediatric.tsx
+  regional.tsx
+src/
+  components/
+  context/IncidentProvider.tsx
+  data/scenario.ts
+  lib/triage.ts
+  lib/contraindications.ts
+  lib/pediatric.ts
+  lib/regional.ts
+  lib/ai.ts
+  lib/storage.ts
+  lib/sync.ts
+  lib/firebase.ts
+  theme/tokens.ts
+  types/patient.ts
+native/
+  android/   # Expo module Kotlin bridge if required
+  ios/       # Expo module Swift bridge if required
+functions/   # secure Gemini endpoint
+```
+
+The root layout must register fonts, initialize local storage, provide authentication and incident state, and render the shared app shell around the current Expo Router screen. Keep native-only imports behind platform-safe module boundaries. Pure triage files must not import Firebase or native modules.
+
+## 5. Brand and visual system
+
+Create a rugged, premium, high-contrast tactical incident-command interface that looks purpose-built for responders rather than like a generic admin template.
+
+### Identity
+
+- Logo: rounded square containing **Æ**.
+- Wordmark: **AEGIS//TRIAGE**, with a mint-to-blue gradient treatment where practical.
+- Subtitle: **MCI DRILL · OPERATION FAULTLINE · M6.9 EARTHQUAKE · SECTOR 4**.
+- Module labels:
+  - `00 · Command`
+  - `01 · Capture`
+  - `02 · Assess`
+  - `03 · Track`
+  - `04 · Calculate`
+  - `05 · Coordinate`
+
+### Visual language
+
+- Dark navy background, restrained technical grid, subtle mint/blue radial-style glows, frosted navy cards, thin translucent borders, 12–16px radii, and soft elevation.
+- Fonts bundled with Expo Font:
+  - Chakra Petch for display headings.
+  - Inter for body copy.
+  - JetBrains Mono for vitals, tags, and telemetry.
+- Use semantic React Native theme tokens, not scattered hardcoded colors.
+- Suggested tokens:
+  - Background: deep navy around `#0B1020`.
+  - Foreground: near-white `#F3F6FA`.
+  - Card: translucent navy `#151D30`.
+  - Surface: darker navy `#0D1526`.
+  - Muted text: readable blue-gray `#9AA8BA`.
+  - Border: translucent white.
+  - Neon mint: bright mint `#5FFBC0`.
+  - Cloud blue: cool cyan-blue `#69C7F2`.
+- Triage categories:
+  - Immediate/Red: vivid emergency red with dark text where contrast requires it.
+  - Delayed/Yellow: high-visibility amber with dark text.
+  - Minimal/Green: bright mint green with dark text.
+  - Expectant/Black: charcoal with light text.
+- Triage must always include a written label, not color alone.
+
+### Native mobile layout
+
+- Design for 360px, 390px, and 430px widths, small and large phones, not just tablets.
+- Use safe-area insets and account for notches, home indicators, status bars, and on-screen keyboards.
+- Use a compact shared header and horizontally scrollable module navigation with a strong active state.
+- Touch targets are at least 44×44 points/dp.
+- Stack content to one column on phones. Use compact two-column intake fields and three-column vital tiles where readable.
+- Render pediatric doses as native cards on narrow screens; every drug, rule, maximum, and result remains visible.
+- Avoid nested scroll-view conflicts. Use FlatList/SectionList appropriately for patient lists.
+- Respect font scaling, reduced motion, screen readers, and platform accessibility conventions.
+
+## 6. Shared application shell
+
+### Header
+
+Show logo, wordmark, incident subtitle, and a prominent segmented control labelled **Simulate Network State**:
+
+- **⚡ Offline Field**
+- **☁️ Online Uplink**
+
+Use accessible selected states and clear mint/cloud highlighting.
+
+Status strip:
+
+- Offline: **NO CONNECTIVITY — all inference running on-device, air-gapped**
+- Online: **UPLINK ESTABLISHED — escalating to regional command via Firebase AI Logic**
+
+If the actual on-device model is unavailable, do not display a false claim after the run; show the local protocol fallback in telemetry. The simulator is separate from NetInfo. Cloud synchronization requires both Online Uplink and real connectivity.
+
+### Cloud controls
+
+Show synchronization status, pending local writes, signed-in email, sync action, sign-out action, and explicit guest import. Signed-out users see **Sign in to save to Cloud**.
+
+Use truthful statuses such as:
+
+- `N field records saved on this device · Sign in to sync`
+- `N updates queued · Saved on this device`
+- `Syncing patient records…`
+- `Patient records saved to Cloud`
+- `Cloud unavailable. Records remain on this device.`
+
+### Navigation and global counts
+
+Screens:
+
+- `/` — Incident Operations.
+- `/intake` — Patient Intake.
+- `/bedside` — Bedside AI Triage.
+- `/incident-board` — Live Incident Board.
+- `/pediatric` — Pediatric Dosage Calculator.
+- `/regional` — Regional Command.
+
+Below navigation, display compact live cards for Immediate, Delayed, Minimal, Expectant, and Total using the current registry. Use a three-column phone grid and allow Total to occupy the remaining visual space elegantly.
+
+## 7. Shared patient model
+
+Use strict shared types equivalent to:
+
+```ts
+type Triage = "IMMEDIATE" | "DELAYED" | "MINIMAL" | "EXPECTANT";
+type Transport = "AWAITING" | "GROUND" | "AIR" | "TREATED_ON_SITE";
+type Injury = "burns" | "blunt" | "hemorrhage" | "inhalation" | "fracture" | "penetrating";
+
+interface Vitals {
+  hr: number;
+  sbp: number;
+  dbp: number;
+  spo2: number;
+  rr: number;
+  gcs: number;
+}
+
+interface Patient {
+  id: string;
+  tag: string;
+  team: string;
+  age: number;
+  weightKg: number;
+  ambulatory: boolean;
+  vitals: Vitals;
+  injuries: Injury[];
+  allergies: string[];
+  meds: string[];
+  symptoms: string;
+  triage: Triage;
+  transport: Transport;
+  createdAt: number;
+  rationale: string[];
+}
+```
+
+Validate local SQLite JSON and Firestore documents before use. Reject malformed records without crashing the workspace. Store ownership and revision metadata separately from the clinical payload where practical.
+
+## 8. Screen 00 — Incident Operations
+
+Title: **Incident Operations**.
+
+Description: **Five focused field modules share one live casualty registry. Move from admission to regional coordination without losing patient selection, queued updates, or network state.**
+
+Include:
+
+- Primary **Register casualty** action.
+- Five cards for the five modules, each with number, native icon, title, purpose, and Open module action.
+- Workflow: Intake → Bedside → Incident Board → Pediatric Dosing → Regional Command.
+- Current field status with network mode, registry count, selected casualty, and local/cloud status.
+- Every card navigates to its real screen.
+
+## 9. Screen 01 — Patient Intake
+
+Title: **Patient Intake**.
+
+Purpose: rapid point-of-injury registration with a live deterministic triage preview.
+
+Initial form:
+
+- Team Alpha.
+- Age 30.
+- Ambulatory false.
+- HR 110.
+- SBP 110.
+- DBP 70.
+- SpO₂ 96.
+- RR 22.
+- GCS 15.
+- Symptoms, allergies, medications empty.
+
+Fields:
+
+- Team selector: Alpha, Bravo, Charlie, Delta.
+- Age.
+- HR, SBP, DBP, SpO₂, respiratory rate, and GCS.
+- Walking wounded/ambulatory switch.
+- Injury toggles: Burns, Blunt trauma, Hemorrhage, Inhalation, Fracture, Penetrating.
+- Symptoms multiline input with optional native speech dictation.
+- Comma-separated allergies.
+- Comma-separated current medications.
+
+Live preview shows:
+
+- START category and color.
+- Estimated weight.
+- Assigned team.
+- Every applicable triage rationale.
+
+On **Triage & register patient**:
+
+1. Validate the input.
+2. Generate a UUID and next available team tag such as `A-05` without duplicates.
+3. Set transport to `AWAITING`.
+4. Save locally in a SQLite transaction before any cloud request.
+5. Persist category and rationale with the patient.
+6. Select the patient.
+7. Clear symptoms, allergies, medications, and injuries while retaining useful team/default vitals.
+8. Start bedside analysis without blocking local saving.
+9. Navigate to `/bedside` while retaining shared state.
+
+If storage fails, preserve the form and show: **Patient could not be saved on this device. Please retry before clearing the intake.**
+
+## 10. Deterministic triage engine
+
+Implement this exact pure TypeScript algorithm with unit tests. It must never call AI or a network service.
+
+For vitals `v`:
+
+1. Child means age `< 8`.
+2. If ambulatory, RR `> 0`, and GCS `>= 14`, return `MINIMAL` with `Ambulatory, follows commands`.
+3. If RR is `0`, return `EXPECTANT` with `Apneic after airway repositioning`.
+4. If GCS `<= 3` and HR is `0`, return `EXPECTANT` with `No pulse, unresponsive`.
+5. Respiration is abnormal when:
+   - Child: RR `> 45` or RR `< 15`.
+   - Adult: RR `> 30`.
+6. Perfusion is compromised when HR `> 120`, SBP `< 90`, or SpO₂ `< 90`.
+7. Mental status is altered when GCS `< 13`.
+8. Add an Immediate criterion for hemorrhage with SBP `< 100`.
+9. Add an Immediate criterion for inhalation injury with SpO₂ `< 94`.
+10. If any condition from steps 5–9 applies, return `IMMEDIATE` with all applicable human-readable reasons.
+11. Otherwise return `DELAYED` with `Breathing, perfusing, follows commands, non-ambulatory`.
+
+Labels:
+
+- `Immediate · Red`
+- `Delayed · Yellow`
+- `Minimal · Green`
+- `Expectant · Black`
+
+Describe this accurately as a drill-oriented START/JumpSTART-style implementation, not a substitute for certified local protocols.
+
+## 11. Screen 02 — Bedside AI Triage
+
+Title: **Bedside AI Triage**.
+
+Include a patient selector showing tag, age, and team. Initial drill selection is `A-02`.
+
+For the selected casualty show:
+
+- Large tag and written triage badge.
+- Age, weight, team, and symptoms.
+- HR, SBP, DBP, SpO₂, RR, and GCS tiles.
+- Full START rationale.
+- Injuries, allergies, and current medications.
+- Transport selector: Awaiting, Ground, Air, Treated on site.
+- Transport changes save locally and later synchronize when eligible.
+- Critical and warning allergy/contraindication alerts.
+- **Run AI bedside assessment** action.
+- AI output with loading, source, elapsed time, and fallback/error note.
+
+### Deterministic alerts
+
+Implement exactly:
+
+- Penicillin/amoxicillin allergy: critical — avoid amoxicillin/ampicillin; caution cephalosporins.
+- Morphine/opioid/codeine allergy: critical — use ketamine or fentanyl with monitoring.
+- Latex allergy: warning — use nitrile gloves/latex-free kit.
+- Sulfa allergy: warning — avoid sulfonamide antibiotics.
+- Any other non-empty allergy: warning with the reported allergy.
+- Warfarin/apixaban/rivaroxaban: critical — anticoagulated; expect severe bleeding, prioritize TXA and pressure.
+- Morphine: warning if SBP `< 90`; otherwise warning if RR `< 12`.
+- Ketamine: warning if SBP `> 180`.
+- TXA: warning with estrogen/contraceptive medication due to thrombosis risk.
+- Ibuprofen/NSAIDs: warning with hemorrhage or warfarin/apixaban/clopidogrel.
+- Succinylcholine: warning with burns due to hyperkalemia risk after 24 hours.
+
+### Bedside prompt
+
+Use only the necessary casualty context:
+
+> You are a field paramedic triage assistant. In 3 terse bullet lines, give immediate bedside actions for the supplied age, HR, BP, SpO2, RR, GCS, injuries, allergies, medications, notes, and START category. Do not invent missing facts. Tell the responder to follow local protocol and confirm contraindications.
+
+Limit prompt size, validate the result, and use the deterministic label, rationale, and alerts as fallback.
+
+## 12. Screen 03 — Live Incident Board
+
+Title: **Live Incident Board**.
+
+Filters:
+
+- Triage: All, Immediate, Delayed, Minimal, Expectant.
+- Transport: All, Awaiting, Ground, Air, Treated on site.
+- Vitals: All, Stable, Unstable.
+
+Stable is exactly:
+
+```ts
+sbp >= 90 && spo2 >= 94 && gcs >= 14 && hr <= 120 && rr > 0
+```
+
+Show `shown/total` and **Register casualty**. Patient cards contain:
+
+- Tag and written triage badge.
+- Age and team.
+- HR, BP, SpO₂, and GCS.
+- Stable/Unstable text indicator.
+- Transport state.
+- Triage-colored leading border/accent.
+
+Selecting a card selects the patient and navigates to `/bedside`. Include an empty-filter state. All intake and transport changes must appear here immediately.
+
+## 13. Screen 04 — Pediatric Dosage Calculator
+
+Title: **Pediatric Dosage Calculator**.
+
+Use the selected shared patient and allow switching patients. Show tag, age, team, and weight. All calculations are local.
+
+Weight estimation:
+
+- Age `< 1`: 6 kg.
+- Age `1–10`: `(age + 4) × 2` kg.
+- Age `> 10`: `min(70, 3 × age + 7)` kg.
+
+Use `w = max(1, weightKg)`, cap at the listed maximum, and format values safely:
+
+| Medication | Weight-based rule | Maximum |
+|---|---:|---:|
+| Epinephrine (1:10,000) IV/IO | 0.01 mg/kg | 1 mg |
+| Epinephrine IM (anaphylaxis) | 0.01 mg/kg | 0.5 mg |
+| Fentanyl IN | 1.5 mcg/kg | 100 mcg |
+| Ketamine IV (analgesia) | 0.3 mg/kg | 25 mg |
+| Midazolam IN (seizure) | 0.2 mg/kg | 10 mg |
+| TXA IV | 15 mg/kg | 1,000 mg / 1 g |
+| Normal saline bolus | 20 mL/kg | 1,000 mL / 1 L |
+
+Show the APLS/Broselow-style explanation and:
+
+**For trained responders. Confirm actual weight, allergies, contraindications, and local medical protocol before administration.**
+
+State that all calculations occur on-device and no patient or medication request leaves the device for this screen.
+
+## 14. Screen 05 — Regional Command
+
+Title: **Regional Command**.
+
+Offline Field Mode shows an uplink-unavailable panel, pending local update count, and **Restore uplink**. Do not make cloud calls in this mode. Deterministic aggregates and the local SITREP remain available.
+
+Online Uplink Mode shows:
+
+- Casualty counts by triage.
+- Counts by field team.
+- Hospital assigned/capacity bars.
+- Ordered transport queue with tag, destination, and AIR/GROUND.
+- **Generate SITREP** using the current registry.
+- Actual cloud/local AI result and telemetry.
+
+### Hospital reference data
+
+1. St. Mercy Level I Trauma — level 1, 6 beds free, 2 ICU free, burn unit, 42 min ground, 14 min air.
+2. Ridgeview Regional — level 2, 14 beds free, 4 ICU free, no burn unit, 25 min ground, 10 min air.
+3. Valley Community — level 3, 22 beds free, 1 ICU free, no burn unit, 12 min ground, 6 min air.
+4. Northgate Children's — level 1, 5 beds free, 3 ICU free, burn unit, 55 min ground, 18 min air.
+
+### Deterministic regional synthesis
+
+- Queue only Immediate and Delayed patients.
+- Severity weights: Immediate 3, Delayed 2, Minimal 1, Expectant 0.
+- Score:
+
+```text
+severity × 100
++ (15 − GCS) × 4
++ max(0, 95 − SpO₂) × 2
++ max(0, 100 − SBP)
+```
+
+- Sort descending.
+- Do not exceed available hospital beds.
+- Immediate burn patients require a burn unit when capacity permits.
+- Prioritize lower trauma-level numbers for Immediate patients.
+- Prefer Northgate Children's for patients under 16 when appropriate.
+- Use ground time as the final tie-breaker.
+- Use AIR when Immediate, ground time exceeds 20 minutes, and score exceeds 340; otherwise GROUND.
+- Update all outputs when patient data changes.
+
+### Local SITREP fallback
+
+Generate five numbered sections locally:
+
+1. Situation: total casualties and field-team count.
+2. Triage: Red/Yellow/Green/Black counts.
+3. Transport: queue total, air count, ground count.
+4. Hospital load: every assigned/capacity value.
+5. Requests: additional ALS units for Red backlog and burn supplies to St. Mercy.
+
+### Cloud SITREP prompt
+
+Ask for a concise incident-command SITREP with numbered **Situation, Triage, Transport, Hospital load, Requests** sections using only supplied counts, team totals, queue, and allocation JSON. Do not send unnecessary patient-identifying details. On failure, show the local SITREP and label it **local protocol engine**.
+
+## 15. Native hybrid AI architecture
+
+Create one typed AI orchestration interface shared by both platforms. Use native bridges to official Firebase AI Logic SDKs rather than importing browser-only `firebase/ai` code into React Native.
+
+### Offline Field Mode
+
+1. Make no cloud request.
+2. On supported Android devices, call Firebase AI Logic Android on-device inference, which uses the ML Kit Prompt API/Gemini Nano on supported hardware.
+3. On supported Apple devices, call Firebase AI Logic Apple on-device inference, which uses Apple's Foundation Models framework when Apple Intelligence is enabled.
+4. Query availability before inference and expose downloading, unavailable, unsupported, ready, and error states.
+5. If the native on-device model is unavailable or fails, return deterministic local output.
+6. Never label Apple Foundation Models output as Gemini Nano. Show the actual engine name.
+
+### Online Uplink Mode
+
+1. Call the secure server-side Gemini endpoint first.
+2. Use a currently supported stable Gemini Flash model supplied through server configuration such as `GEMINI_MODEL`; do not hardcode a retired model.
+3. Use native Firebase AI Logic cloud inference as an optional fallback when configured.
+4. If cloud inference fails, use the deterministic local result and show the failure note.
+5. Never silently relabel fallback text as Cloud Gemini.
+
+### Native bridge requirements
+
+If no maintained React Native binding exposes the required official hybrid APIs:
+
+- Create an Expo native module with Kotlin for Android and Swift for Apple platforms.
+- Expose typed methods such as `availability()`, `generateOnDevice(prompt)`, and `generateInCloud(prompt)`.
+- Marshal only structured JSON across the bridge.
+- Handle SDK callbacks, cancellation, lifecycle cleanup, and errors safely.
+- Add the required Expo config plugin, Gradle/CocoaPods dependencies, permissions, and Firebase registration instructions.
+- Keep the deterministic app fully functional when the bridge is not configured.
+
+### AI result type
+
+```ts
+interface AIResult {
+  text: string;
+  source: "android-on-device" | "apple-on-device" | "cloud" | "rules";
+  ms: number;
+  note?: string;
+}
+```
+
+Every AI card includes **Inference Telemetry**:
+
+- Offline intent: `⚡ On-device inference requested | 0ms Network Latency | Air-Gapped | $0 Cloud Cost`
+- Online intent: `☁️ Cloud Gemini escalation via Firebase AI Logic | Regional Synthesis Active`
+- After a run, show the actual engine, elapsed milliseconds, and any note. When source is `rules`, explicitly say **local protocol engine** instead of implying AI succeeded.
+
+Preserve results across screen navigation and prevent duplicate AI submissions while busy.
+
+Official implementation references to consult during generation:
+
+- Android hybrid: https://firebase.google.com/docs/ai-logic/hybrid/android/get-started
+- Apple hybrid: https://firebase.google.com/docs/ai-logic/hybrid/ios/get-started
+- Firebase AI Logic overview: https://firebase.google.com/docs/ai-logic
+
+## 16. Offline-first storage and native lifecycle
+
+### SQLite schema
+
+Use a table equivalent to:
+
+```text
+scope TEXT NOT NULL              -- "guest" or Firebase UID
+patient_id TEXT NOT NULL
+payload_json TEXT NOT NULL
+revision TEXT NOT NULL
+pending INTEGER NOT NULL
+updated_at INTEGER NOT NULL
+PRIMARY KEY(scope, patient_id)
+```
+
+Add indexes for scope and pending writes. Store the bundled scenario separately from user-created records.
+
+### Required behavior
+
+- Save new and edited patients locally before cloud synchronization.
+- Bundle the 12 drill records inside the native application so they work on first offline launch.
+- Merge scenario records with local records without duplicates.
+- Sync only when signed in, Online Uplink is selected, and NetInfo reports usable connectivity.
+- Upload pending records in batches with Firestore transactions/batched writes.
+- Acknowledge and clear each queued item only after the same revision is confirmed.
+- Download the signed-in user's records in pages and refresh the local account cache.
+- Use SQLite transactions for import, acknowledgment, and account-scope changes.
+- Prevent concurrent sync loops and ignore stale completions after account switches.
+- Retry after connectivity restoration and when the app returns to the foreground via AppState.
+- Signing out removes account-specific in-memory state without leaking cached records to another account.
+- Guest records transfer only after explicit user approval.
+- The app and all deterministic workflows must cold-start offline after installation; no service worker is needed or wanted.
+
+## 17. Authentication, Firestore, and security
+
+### Authentication
+
+- Native Google sign-in only.
+- Exchange the Google ID token for a Firebase Auth credential.
+- No anonymous sign-in and no extra social-login buttons.
+- Handle cancellation, unavailable Play Services, missing configuration, and network failure without destroying local records.
+
+### Firestore
+
+Use an owner-scoped collection such as `patient_records` with `ownerId`, patient payload, revision, and timestamps. Security rules must enforce:
+
+- Authentication is required.
+- Users read only documents where `ownerId == request.auth.uid`.
+- Users create only documents owned by their own UID.
+- Users cannot change document ownership.
+- Update/delete are allowed only for the owner.
+- Required fields and revisions are validated where practical.
+- No public collection-wide access.
+
+Do not add responder roles, public patient sharing, or editable privilege metadata.
+
+### Secrets and privacy
+
+- Never embed `GOOGLE_API_KEY` in the Expo app, app config, native resources, JavaScript bundle, logs, or source output.
+- Use Firebase/Cloud Run server secrets for the private key.
+- Use Firebase App Check where supported for client cloud-AI abuse protection.
+- Do not log complete patient payloads or prompts containing casualty details.
+- Validate and sanitize cloud data and server endpoint input.
+- Apply request authentication, validation, rate limiting, and output-size limits to the Gemini endpoint.
+
+## 18. Operation Faultline bundled drill
+
+Bundle exactly 12 casualties. Calculate their triage categories using the deterministic engine. Vitals are listed as HR, SBP, DBP, SpO₂, RR, GCS.
+
+1. **A-01**, Alpha, 34, not ambulatory, `138, 82, 50, 86, 34, 11`; hemorrhage/blunt; warfarin; `Crush injury left leg under collapsed slab, pale, diaphoretic`; Awaiting.
+2. **A-02**, Alpha, 7, not ambulatory, `150, 88, 55, 91, 48, 13`; burns/inhalation; penicillin allergy; `Child with partial-thickness burns to arms, soot in nares, hoarse voice`; Awaiting.
+3. **A-03**, Alpha, 52, ambulatory, `96, 132, 84, 97, 18, 15`; fracture; `Deformed right wrist, walking, alert`; Treated on site.
+4. **B-01**, Bravo, 68, not ambulatory, `0, 0, 0, 0, 0, 3`; blunt; `Found unresponsive under debris, apneic after airway repositioned`; Awaiting.
+5. **B-02**, Bravo, 45, not ambulatory, `108, 118, 76, 95, 24, 15`; blunt/fracture; morphine allergy; `Suspected femur fracture, cannot walk, oriented`; Ground.
+6. **B-03**, Bravo, 29, not ambulatory, `126, 84, 52, 93, 28, 12`; penetrating/hemorrhage; latex allergy; oral contraceptive; `Glass shard to abdomen, tourniquet not applicable`; Awaiting.
+7. **B-04**, Bravo, 4, ambulatory, `120, 98, 60, 98, 26, 15`; blunt; `Minor scalp laceration, crying, walking with parent`; Treated on site.
+8. **C-01**, Charlie, 61, not ambulatory, `112, 196, 110, 90, 26, 10`; blunt; sulfa allergy; apixaban; `Head strike, confused, unequal pupils`; Air.
+9. **C-02**, Charlie, 38, not ambulatory, `102, 124, 80, 96, 20, 15`; burns; `18% TBSA burns to back, pain 8/10, alert`; Awaiting.
+10. **C-03**, Charlie, 23, ambulatory, `88, 120, 78, 99, 16, 15`; no injuries; `Anxiety, minor abrasions`; Treated on site.
+11. **C-04**, Charlie, 74, not ambulatory, `58, 86, 50, 88, 10, 9`; inhalation; `Smoke exposure, bradycardic, drowsy`; Awaiting.
+12. **D-01**, Delta, 12, not ambulatory, `132, 92, 58, 94, 30, 14`; fracture/blunt; `Open tib-fib fracture, alert, cannot walk`; Awaiting.
+
+For drill weights use `(age + 4) × 2` under age 12 and 75 kg otherwise. Space timestamps three minutes apart.
+
+Expected totals:
+
+- Immediate **6**: A-01, A-02, B-03, C-01, C-04, D-01.
+- Delayed **2**: B-02, C-02.
+- Minimal **3**: A-03, B-04, C-03.
+- Expectant **1**: B-01.
+- Total **12**.
+
+## 19. Native quality and accessibility
+
+- Supply Android and iOS bundle/package identifiers, adaptive icon, splash screen, app display name, and dark theme configuration.
+- Use native numeric keyboards where appropriate, but validate pasted values too.
+- Keep forms visible above the keyboard and preserve entered values after backgrounding.
+- Support VoiceOver and TalkBack labels, hints, selected states, and announcements for triage results/sync errors.
+- Support Dynamic Type/font scaling without clipping critical results.
+- Respect reduced motion and avoid unnecessary animation.
+- Use accessible contrast and text labels alongside every triage color.
+- Handle denied microphone permission without blocking text symptoms.
+- Avoid storing private patient information in unprotected logs or analytics.
+- Test offline launch, process restart, account switching, interrupted sync, and low-connectivity behavior.
+- Ensure TypeScript and native project generation complete without errors.
+
+## 20. Required automated tests
+
+Add concrete tests for:
+
+1. Ambulatory with RR > 0 and GCS ≥ 14 becomes Minimal.
+2. Apneic patient becomes Expectant.
+3. Adult RR > 30 becomes Immediate.
+4. Child RR > 45 or < 15 becomes Immediate.
+5. Hemorrhage with SBP < 100 becomes Immediate.
+6. Inhalation with SpO₂ < 94 becomes Immediate.
+7. Non-ambulatory stable patient without Immediate criteria becomes Delayed.
+8. Allergy, anticoagulant, and medication contraindication rules fire correctly.
+9. Pediatric weight formulas and every maximum dose cap are exact.
+10. Drill totals are 6 Immediate, 2 Delayed, 3 Minimal, 1 Expectant.
+11. Deterministic hospital allocation never exceeds capacity.
+12. SQLite writes survive repository reload and remain pending until acknowledged.
+13. Failed cloud writes never remove outbox rows.
+14. A user cannot read or overwrite another UID's records.
+15. Guest records never transfer automatically.
+16. Every screen opens and shared selection/network state survives navigation.
+17. AI fallback reports `rules` rather than an AI source.
+18. Android and Apple on-device unavailability does not block deterministic triage.
+
+## 21. Required end-to-end verification
+
+Verify on Android and iPhone simulators where available, and state clearly when a physical device is required for native AI:
+
+1. Fresh launch shows all 12 drill casualties.
+2. Switch Offline Field and Online Uplink; observe truthful status changes.
+3. Register a new casualty in Intake.
+4. Confirm it opens in Bedside with correct triage and rationale.
+5. Change transport to Ground.
+6. Confirm Incident Board filters and global counts update.
+7. Open Pediatric Dosing and verify weight and calculated doses.
+8. Open Regional Command and confirm the new patient affects counts, queue, allocation, and SITREP.
+9. Force-stop/relaunch and confirm local records remain.
+10. Enable airplane mode and cold-launch; verify registration, triage, alerts, dosing, board, local storage, and local SITREP still work.
+11. Sign in with Google, explicitly import guest records if chosen, and confirm sync after connectivity restoration.
+12. Use a second account and verify the first account's records are absent.
+13. Test supported Android on-device AI on a physical supported device; unsupported devices must fall back honestly.
+14. Test supported Apple on-device AI on a physical Apple Intelligence-enabled device; unsupported devices must fall back honestly.
+15. Test a real cloud SITREP only with valid configuration; otherwise verify the local fallback.
+16. Audit small-phone layouts, large text, keyboard behavior, TalkBack/VoiceOver, and all controls.
+
+## 22. Implementation order
+
+1. Generate the Expo TypeScript project, native app configuration, theme, shared provider, and Expo Router screens.
+2. Implement and test pure triage, contraindication, dose, stability, and regional engines.
+3. Add the exact Operation Faultline dataset.
+4. Build Overview and all five functional native screens.
+5. Add SQLite caching, outbox behavior, reload restoration, and account scoping.
+6. Add native Google Authentication, Firestore rules, synchronization, and explicit guest import.
+7. Add secure server-side Gemini and the Kotlin/Swift Firebase AI Logic native bridges.
+8. Add truthful telemetry, unsupported-device states, and deterministic fallbacks.
+9. Add automated tests and run TypeScript, unit, and available native checks.
+10. Audit Android/iPhone layouts and workflows, fixing every overflow, dead control, misleading status, and accessibility issue.
+
+## 23. Final output expected from AI Studio
+
+Provide the actual complete project, including:
+
+- All Expo/React Native source files.
+- Android/iOS app configuration, icons, splash configuration, and native config plugins.
+- Kotlin and Swift native-module code if required for Firebase AI Logic.
+- SQLite schema and synchronization implementation.
+- Firebase Authentication and Firestore setup.
+- Firestore security rules.
+- Secure Gemini server endpoint with secret-based configuration.
+- Tests.
+- README with exact local setup, Firebase registration, Google sign-in, native prebuild, EAS Build, AI Logic, secret, emulator, and physical-device instructions.
+- `.env.example` or app-config example containing placeholders only, never real private values.
+- A final checklist separating implemented/tested behavior from anything requiring Firebase console setup, credentials, a development build, or a supported physical device.
+
+Start by creating the complete application foundation and working deterministic workflows. Do not stop after proposing an architecture, and do not replace the native application with a website or static mockup.

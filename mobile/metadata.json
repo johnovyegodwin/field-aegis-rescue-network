@@ -1,0 +1,6 @@
+{
+  "name": "Aegis Triage",
+  "description": "Offline-first emergency field triage, pediatric dosing, incident tracking, and regional command Android app with Firebase sync and AI Logic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
