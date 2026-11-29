@@ -19,3 +19,4 @@
 # Native Android source publication
 - [x] Inspect the Android archive, check for private credential files, and revise its standalone README.
 - [x] Add `Triage-Mobile.zip` itself to `field-aegis-rescue-network` and verify its checksum.
+- [x] Add the Android source under `mobile/` in `field-aegis-rescue-network` so GitHub lists Kotlin alongside the web languages.
