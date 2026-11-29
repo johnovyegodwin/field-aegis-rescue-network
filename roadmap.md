@@ -15,3 +15,9 @@
 
 # AI Studio mobile rebuild prompt
 - [x] Deliver a detailed native Android and iPhone prompt using Expo/React Native, preserving the existing Aegis workflows and offline-first behavior.
+
+# Native Android source publication
+- [x] Inspect the uploaded Android archive and check for private credential files.
+- [x] Rewrite the standalone Android README to match the implemented offline and cloud behavior.
+- [ ] Upload the Android source to the existing public `johnovyegodwin/Triage-Mobile` repository.
+- [ ] Verify the uploaded README and source tree on GitHub.
